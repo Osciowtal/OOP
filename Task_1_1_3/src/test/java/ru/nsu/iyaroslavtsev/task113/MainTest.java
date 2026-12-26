@@ -45,8 +45,8 @@ class MainTest {
     }
 
     @Test
-        // (3+2) -> 1 (compute val)
     void evaluatesConstantExpression() {
+        // (3+2) -> 1 (compute val)
         feedInput("(3+2)\n1\n");
         Main.main(new String[]{});
         assertTrue(capturedOut.toString().contains("5.0"),

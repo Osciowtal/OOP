@@ -49,11 +49,11 @@ class Div extends Expression {
         Expression r = right.simplify();
 
         if (l instanceof Numberr && r instanceof Numberr) {
-            double rVal = ((Numberr) r).getValue();
-            if (rVal == 0.0) {
+            double rightVal = ((Numberr) r).getValue();
+            if (rightVal == 0.0) {
                 throw new ArithmeticException("Division by zero during simplification");
             }
-            return new Numberr(((Numberr) l).getValue() / rVal);
+            return new Numberr(((Numberr) l).getValue() / rightVal);
         }
         return new Div(l, r);
     }

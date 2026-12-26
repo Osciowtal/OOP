@@ -24,13 +24,6 @@ public abstract class Expression {
     public abstract double eval(Map<String, Double> vars);
 
     /**
-     * Simplifies expression without mutating the original one.
-     *
-     * @return simplified expression.
-     */
-    public abstract Expression simplify();
-
-    /**
      * evaluate after string assignments are parsed.
      *
      * @param assigments - assignments.
@@ -39,6 +32,13 @@ public abstract class Expression {
     public double eval(String assigments) {
         return eval(parseArgs(assigments));
     }
+
+    /**
+     * Simplifies expression without mutating the original one.
+     *
+     * @return simplified expression.
+     */
+    public abstract Expression simplify();
 
     /**
      * Returns map (vars, vals).

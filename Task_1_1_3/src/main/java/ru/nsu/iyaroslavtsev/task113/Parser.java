@@ -89,7 +89,7 @@ class Parser {
         }
         if (pos < stri.length() && stri.charAt(pos) == '(') {
             pos++;
-            Expression expr = parseExpr();
+            final Expression expr = parseExpr();
             skipSpaces();
             if (pos >= stri.length() || stri.charAt(pos) != ')') {
                 throw new IllegalArgumentException("Expected ')' at position " + pos);
