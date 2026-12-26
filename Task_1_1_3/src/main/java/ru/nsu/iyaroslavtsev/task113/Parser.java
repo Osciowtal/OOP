@@ -76,7 +76,7 @@ class Parser {
         return left;
     }
 
-    // factor = '-' factor | '+' factor | '(' expr ')' | atom
+    // factor = '-' factor | '(' expr ')' | atom
     private Expression parseFactor() {
         skipSpaces();
         if (pos < stri.length() && stri.charAt(pos) == '-') {
@@ -86,10 +86,6 @@ class Parser {
                 return new Numberr(-((Numberr) operand).getValue());
             }
             return new Sub(new Numberr(0), operand);
-        }
-        if (pos < stri.length() && stri.charAt(pos) == '+') {
-            pos++;
-            return parseFactor();
         }
         if (pos < stri.length() && stri.charAt(pos) == '(') {
             pos++;
