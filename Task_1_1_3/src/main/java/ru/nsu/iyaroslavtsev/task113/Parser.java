@@ -36,41 +36,70 @@ class Parser {
         }
     }
 
-    // expr = '(' l_expr op r_expr ')' | atom
+    // expr = term (('+' | '-') term)*
     private Expression parseExpr() {
-        skipSpaces();
-        // '(' l_expr op r_expr ')'
-        if (pos < stri.length() && stri.charAt(pos) == '(') {
-
-            pos++;
-            final Expression leftExpr = parseExpr();
+        Expression left = parseTerm();
+        while (true) {
             skipSpaces();
-
-            if (pos >= stri.length()) {
-                throw new IllegalArgumentException("Expected operation");
+            if (pos < stri.length() && (stri.charAt(pos) == '+' || stri.charAt(pos) == '-')) {
+                char op = stri.charAt(pos++);
+                Expression right = parseTerm();
+                if (op == '+') {
+                    left = new Add(left, right);
+                } else {
+                    left = new Sub(left, right);
+                }
+            } else {
+                break;
             }
-            final char op = stri.charAt(pos++);
+        }
+        return left;
+    }
 
-            final Expression rightExpr = parseExpr();
+    // term = factor (('*' | '/') factor)*
+    private Expression parseTerm() {
+        Expression left = parseFactor();
+        while (true) {
             skipSpaces();
+            if (pos < stri.length() && (stri.charAt(pos) == '*' || stri.charAt(pos) == '/')) {
+                char op = stri.charAt(pos++);
+                Expression right = parseFactor();
+                if (op == '*') {
+                    left = new Mul(left, right);
+                } else {
+                    left = new Div(left, right);
+                }
+            } else {
+                break;
+            }
+        }
+        return left;
+    }
 
+    // factor = '-' factor | '+' factor | '(' expr ')' | atom
+    private Expression parseFactor() {
+        skipSpaces();
+        if (pos < stri.length() && stri.charAt(pos) == '-') {
+            pos++;
+            Expression operand = parseFactor();
+            if (operand instanceof Numberr) {
+                return new Numberr(-((Numberr) operand).getValue());
+            }
+            return new Sub(new Numberr(0), operand);
+        }
+        if (pos < stri.length() && stri.charAt(pos) == '+') {
+            pos++;
+            return parseFactor();
+        }
+        if (pos < stri.length() && stri.charAt(pos) == '(') {
+            pos++;
+            Expression expr = parseExpr();
+            skipSpaces();
             if (pos >= stri.length() || stri.charAt(pos) != ')') {
                 throw new IllegalArgumentException("Expected ')' at position " + pos);
             }
             pos++;
-
-            switch (op) {
-                case '+':
-                    return new Add(leftExpr, rightExpr);
-                case '-':
-                    return new Sub(leftExpr, rightExpr);
-                case '*':
-                    return new Mul(leftExpr, rightExpr);
-                case '/':
-                    return new Div(leftExpr, rightExpr);
-                default:
-                    throw new IllegalArgumentException("Unknown operation: " + op);
-            }
+            return expr;
         }
 
         // atom: number / variable

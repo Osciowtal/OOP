@@ -1,6 +1,7 @@
 package ru.nsu.iyaroslavtsev.task113;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Addition class.
@@ -35,5 +36,30 @@ class Add extends Expression {
 
     @Override public double eval(Map<String, Double> vars) {
         return left.eval(vars) + right.eval(vars);
+    }
+
+    @Override public Expression simplify() {
+        Expression l = left.simplify();
+        Expression r = right.simplify();
+
+        if (l instanceof Numberr && r instanceof Numberr) {
+            return new Numberr(((Numberr) l).getValue() + ((Numberr) r).getValue());
+        }
+        return new Add(l, r);
+    }
+
+    @Override public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Add)) {
+            return false;
+        }
+        Add add = (Add) o;
+        return Objects.equals(left, add.left) && Objects.equals(right, add.right);
+    }
+
+    @Override public int hashCode() {
+        return Objects.hash(left, right);
     }
 }

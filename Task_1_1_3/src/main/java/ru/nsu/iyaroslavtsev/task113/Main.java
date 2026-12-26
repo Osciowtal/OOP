@@ -12,15 +12,13 @@ public class Main {
 
     /**
      * Main function that asks user to input expression.
-     * Then there are 2 options - compute value / derivative.
+     * Then there are 3 options - compute value / derivative / simplify.
      *
      * @param args - args.
      */
     public static void main(String[] args) {
-        // parsing from string
-        // receiving expression from stdin
         System.out.println("Rules:");
-        System.out.println("1. All binary operations must be wrapped with '(' + ')'");
+        System.out.println("1. Parentheses are optional (standard operator precedence applies)");
         System.out.println("2. Var names are allowed to consist from:");
         System.out.println("Letters | Digits | Underscores\n");
         System.out.println("Insert your expression:");
@@ -41,7 +39,7 @@ public class Main {
         }
 
         System.out.println("What would you like to compute:");
-        System.out.println("[1] Value\n[2] Derivative");
+        System.out.println("[1] Value\n[2] Derivative\n[3] Simplify");
         int operation = Integer.parseInt(scanner.nextLine().trim());
         double res;
         if (variabled == 0) {
@@ -52,6 +50,9 @@ public class Main {
                     break;
                 case 2:
                     System.out.println("No matter by what: always 0.0");
+                    break;
+                case 3:
+                    parsed.simplify().print();
                     break;
                 default:
                     System.out.println("Unrecognized option :(");
@@ -69,12 +70,16 @@ public class Main {
                     String var = scanner.nextLine();
                     Expression dexpr = parsed.derivative(var);
                     dexpr.print();
+                    System.out.println("Simplified derivative:");
+                    dexpr.simplify().print();
+                    break;
+                case 3:
+                    parsed.simplify().print();
                     break;
                 default:
                     System.out.println("Unrecognized option :(");
                     break;
             }
         }
-        return;
     }
 }
