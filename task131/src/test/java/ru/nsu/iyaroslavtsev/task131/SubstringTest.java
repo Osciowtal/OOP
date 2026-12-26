@@ -2,6 +2,7 @@ package ru.nsu.iyaroslavtsev.task131;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -18,7 +19,7 @@ class SubstringTest {
 
     @TempDir
     Path tempDir;
-    
+
     private Path createFile(String filename, String content)
             throws IOException {
         Path path = tempDir.resolve(filename);
@@ -152,22 +153,24 @@ class SubstringTest {
         Path file = tempDir.resolve("large.txt");
         char[] block = new char[8192];
         Arrays.fill(block, 'a');
-        int blocks = 10000;
-        long expectedIndex = (long) block.length * blocks;
 
-        try (BufferedWriter writer = Files.newBufferedWriter(
-                file,
-                StandardCharsets.UTF_8
-        )) {
-            for (int i = 0; i < blocks; i++) {
+        long maxMemory = Runtime.getRuntime().maxMemory();
+        long targetSize = (long) (maxMemory * 1.5);
+        long blocks = targetSize / block.length;
+        long expectedIndex = blocks * block.length;
+
+        try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            for (long i = 0; i < blocks; i++) {
                 writer.write(block);
             }
-
             writer.write("XYZ");
         }
+
+        assertTrue(Files.size(file) > maxMemory);
         assertEquals(
                 List.of(expectedIndex),
                 Substring.find(file.toString(), "XYZ")
         );
     }
+
 }
