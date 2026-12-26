@@ -167,4 +167,45 @@ class ParserTest {
         Parser.parse("42");
         assertEquals(0, Main.variabled);
     }
+
+    // New tests for parsing without outer parentheses
+
+    @Test
+    void parsesWithoutParens_respectsPrecedence() {
+        Expression e = Parser.parse("3 + 2 * x");
+        StringBuilder sb = new StringBuilder();
+        e.insert(sb);
+        assertEquals("(3.0+(2.0*x))", sb.toString());
+        assertEquals(23.0, e.eval("x=10"));
+    }
+
+    @Test
+    void parsesWithoutParens_leftAssociativeSubAndDiv() {
+        Expression sub = Parser.parse("10 - 3 - 2");
+        StringBuilder sb1 = new StringBuilder();
+        sub.insert(sb1);
+        assertEquals("((10.0-3.0)-2.0)", sb1.toString());
+        assertEquals(5.0, sub.eval(""));
+
+        Expression div = Parser.parse("24 / 6 / 2");
+        StringBuilder sb2 = new StringBuilder();
+        div.insert(sb2);
+        assertEquals("((24.0/6.0)/2.0)", sb2.toString());
+        assertEquals(2.0, div.eval(""));
+    }
+
+    @Test
+    void parsesMixedParensAndFlatExpression() {
+        Expression e = Parser.parse("(1 + 2) * 3 - 4 / x");
+        StringBuilder sb = new StringBuilder();
+        e.insert(sb);
+        assertEquals("(((1.0+2.0)*3.0)-(4.0/x))", sb.toString());
+        assertEquals(7.0, e.eval("x=2"));
+    }
+
+    @Test
+    void parsesUnaryMinus() {
+        Expression e = Parser.parse("-5 + x");
+        assertEquals(2.0, e.eval("x=7"));
+    }
 }

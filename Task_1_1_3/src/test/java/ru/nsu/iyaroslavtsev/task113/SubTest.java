@@ -39,4 +39,39 @@ class SubTest {
         Expression e = new Sub(new Variable("x"), new Numberr(3));
         assertEquals(7.0, e.eval("x=10"));
     }
+
+    @Test
+    void simplify_constantSubtraction() {
+        Expression e = new Sub(new Numberr(10), new Numberr(4));
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("6.0", sb.toString());
+    }
+
+    @Test
+    void simplify_identicalVariablesBecomesZero() {
+        Expression e = new Sub(new Variable("x"), new Variable("x"));
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("0.0", sb.toString());
+    }
+
+    @Test
+    void simplify_identicalSubexpressionsBecomesZero() {
+        Expression left = new Add(new Variable("x"), new Numberr(2));
+        Expression right = new Add(new Variable("x"), new Add(new Numberr(1), new Numberr(1)));
+        Expression e = new Sub(left, right);
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("0.0", sb.toString());
+    }
+
+    @Test
+    void simplify_doesNotMutateOriginal() {
+        Expression orig = new Sub(new Variable("x"), new Variable("x"));
+        orig.simplify();
+        StringBuilder sb = new StringBuilder();
+        orig.insert(sb);
+        assertEquals("(x-x)", sb.toString());
+    }
 }

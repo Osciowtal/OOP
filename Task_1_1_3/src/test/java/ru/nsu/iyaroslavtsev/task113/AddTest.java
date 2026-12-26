@@ -53,4 +53,29 @@ class AddTest {
         orig.insert(sb);
         assertEquals("(1.0+x)", sb.toString());
     }
+
+    @Test
+    void simplify_constantAddition() {
+        Expression e = new Add(new Numberr(3), new Add(new Numberr(2), new Numberr(5)));
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("10.0", sb.toString());
+    }
+
+    @Test
+    void simplify_withVariableFoldsConstantsOnly() {
+        Expression e = new Add(new Variable("x"), new Add(new Numberr(2), new Numberr(3)));
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("(x+5.0)", sb.toString());
+    }
+
+    @Test
+    void simplify_doesNotMutateOriginal() {
+        Expression orig = new Add(new Numberr(2), new Numberr(3));
+        orig.simplify();
+        StringBuilder sb = new StringBuilder();
+        orig.insert(sb);
+        assertEquals("(2.0+3.0)", sb.toString());
+    }
 }

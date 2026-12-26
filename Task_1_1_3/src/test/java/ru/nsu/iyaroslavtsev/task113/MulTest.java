@@ -49,4 +49,43 @@ class MulTest {
         Expression e = new Mul(new Numberr(5), new Numberr(3));
         assertEquals(0.0, e.derivative("x").eval(new HashMap<>()), 1e-9);
     }
+
+    @Test
+    void simplify_constantMultiplication() {
+        Expression e = new Mul(new Numberr(3), new Numberr(4));
+        StringBuilder sb = new StringBuilder();
+        e.simplify().insert(sb);
+        assertEquals("12.0", sb.toString());
+    }
+
+    @Test
+    void simplify_multiplyByZeroLeftAndRight() {
+        StringBuilder sb1 = new StringBuilder();
+        new Mul(new Numberr(0), new Variable("x")).simplify().insert(sb1);
+        assertEquals("0.0", sb1.toString());
+
+        StringBuilder sb2 = new StringBuilder();
+        new Mul(new Add(new Variable("x"), new Numberr(5)), new Numberr(0)).simplify().insert(sb2);
+        assertEquals("0.0", sb2.toString());
+    }
+
+    @Test
+    void simplify_multiplyByOneLeftAndRight() {
+        StringBuilder sb1 = new StringBuilder();
+        new Mul(new Numberr(1), new Variable("x")).simplify().insert(sb1);
+        assertEquals("x", sb1.toString());
+
+        StringBuilder sb2 = new StringBuilder();
+        new Mul(new Add(new Variable("x"), new Numberr(2)), new Numberr(1)).simplify().insert(sb2);
+        assertEquals("(x+2.0)", sb2.toString());
+    }
+
+    @Test
+    void simplify_derivativeOfLinearFunction() {
+        Expression e = Parser.parse("3 + 2 * x");
+        Expression simplifiedDeriv = e.derivative("x").simplify();
+        StringBuilder sb = new StringBuilder();
+        simplifiedDeriv.insert(sb);
+        assertEquals("2.0", sb.toString());
+    }
 }

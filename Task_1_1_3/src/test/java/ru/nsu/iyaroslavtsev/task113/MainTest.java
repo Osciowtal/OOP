@@ -45,7 +45,7 @@ class MainTest {
     }
 
     @Test
-    // (3+2) -> 1 (compute val)
+        // (3+2) -> 1 (compute val)
     void evaluatesConstantExpression() {
         feedInput("(3+2)\n1\n");
         Main.main(new String[]{});
@@ -87,5 +87,22 @@ class MainTest {
         Main.main(new String[]{});
         assertTrue(capturedOut.toString().contains("Unrecognized option"),
                 "Output was: " + capturedOut);
+    }
+
+    @Test
+    void evaluatesExpressionWithoutParens() {
+        feedInput("3 + 2 * x\n1\nx=10\n1\n");
+        Main.main(new String[]{});
+        assertTrue(capturedOut.toString().contains("23.0"),
+                "Output was: " + capturedOut);
+    }
+
+    @Test
+    void simplifiesExpressionFromMainMenu() {
+        feedInput("0 * x + 1 * y + (z - z)\n0\n3\n");
+        Main.main(new String[]{});
+        String output = capturedOut.toString();
+        assertTrue(output.contains("((0.0+y)+0.0)"),
+                "Output was: " + output);
     }
 }
